@@ -30,6 +30,7 @@ public class PlayerController : MonoBehaviour
     private GameObject _coal;
     private bool _isAttacking = false;
     private Collider _attackCollider;
+    private Collider _hitBox;
 
 
     private void Awake()    
@@ -39,6 +40,8 @@ public class PlayerController : MonoBehaviour
         _coal.SetActive(false); 
         _attackCollider = GetComponent<SphereCollider>();
         _attackCollider.enabled = false; 
+
+        _hitBox = GetComponent<CapsuleCollider>();
     }
     private void Update()
     {
@@ -63,6 +66,11 @@ public class PlayerController : MonoBehaviour
         {
             Quaternion targetRotation = Quaternion.LookRotation(move);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.fixedDeltaTime * 10f);
+        }
+
+        if(HeatScore >= 100f)
+        {
+            Death();
         }
     }
    
@@ -106,17 +114,22 @@ public class PlayerController : MonoBehaviour
         }
 
         // Disable hitbox or reset state after attack
-        _attackCollider.enabled = true;
+        _attackCollider.enabled = false;
         _isAttacking = false;
 
         
     }
     public void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("Player"))
+        if(other.CompareTag("TestDummy") && other != _attackCollider && other != _hitBox)
         {
-            Debug.Log("Enemy hit!");
+            other.GetComponent<TestDummyController>().GotHit();
+            _coal.SetActive(false);
         }
+    }
+    private void Death()
+    {
+        Debug.Log("Player has died!");
     }
 }
 
